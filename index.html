@@ -1,0 +1,1214 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Amora — Aurora Archive</title>
+    <style>
+      :root {
+        --bg: #060b14;
+        --bg-soft: rgba(10, 18, 31, 0.78);
+        --panel: rgba(12, 22, 38, 0.72);
+        --panel-strong: rgba(9, 17, 31, 0.92);
+        --line: rgba(120, 200, 255, 0.32);
+        --line-strong: rgba(140, 220, 255, 0.68);
+        --text: #dbeeff;
+        --muted: #88a9c6;
+        --glow: #8cd4ff;
+        --glow-soft: rgba(140, 212, 255, 0.28);
+        --accent: #7bc9ff;
+        --accent-2: #d6f0ff;
+        --danger: #8ecfff;
+        --shadow:
+          0 0 0 1px rgba(124, 195, 255, 0.08),
+          0 0 22px rgba(86, 173, 255, 0.08),
+          inset 0 0 24px rgba(136, 202, 255, 0.035);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        font-family:
+          Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        background:
+          radial-gradient(
+            circle at top,
+            rgba(62, 110, 178, 0.18),
+            transparent 24%
+          ),
+          linear-gradient(180deg, #0a1220 0%, #050913 55%, #04070d 100%);
+        color: var(--text);
+        min-height: 100vh;
+        overflow-x: hidden;
+        letter-spacing: 0.02em;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background:
+          linear-gradient(rgba(120, 180, 255, 0.035) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(120, 180, 255, 0.03) 1px, transparent 1px);
+        background-size: 56px 56px;
+        mask-image: linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0.7),
+          rgba(255, 255, 255, 0.08)
+        );
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background:
+          radial-gradient(
+            circle at 20% 15%,
+            rgba(112, 175, 255, 0.08),
+            transparent 22%
+          ),
+          radial-gradient(
+            circle at 80% 10%,
+            rgba(112, 175, 255, 0.06),
+            transparent 18%
+          ),
+          radial-gradient(
+            circle at 50% 85%,
+            rgba(112, 175, 255, 0.05),
+            transparent 24%
+          );
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .app {
+        position: relative;
+        z-index: 1;
+        width: min(1100px, calc(100% - 32px));
+        margin: 28px auto 60px;
+      }
+
+      .frame {
+        position: relative;
+        border: 1px solid var(--line);
+        background: linear-gradient(
+          180deg,
+          rgba(6, 13, 23, 0.88),
+          rgba(5, 10, 18, 0.93)
+        );
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        backdrop-filter: blur(10px);
+      }
+
+      .frame::before,
+      .frame::after,
+      .panel::before,
+      .panel::after {
+        content: "";
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        border: 2px solid var(--line-strong);
+        pointer-events: none;
+      }
+
+      .frame::before {
+        top: 12px;
+        left: 12px;
+        border-right: 0;
+        border-bottom: 0;
+      }
+
+      .frame::after {
+        top: 12px;
+        right: 12px;
+        border-left: 0;
+        border-bottom: 0;
+      }
+
+      .panel::before {
+        bottom: 12px;
+        left: 12px;
+        border-right: 0;
+        border-top: 0;
+      }
+
+      .panel::after {
+        bottom: 12px;
+        right: 12px;
+        border-left: 0;
+        border-top: 0;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 22px;
+        border-bottom: 1px solid var(--line);
+        text-transform: uppercase;
+        font-size: 0.78rem;
+        color: var(--muted);
+        letter-spacing: 0.28em;
+      }
+
+      .signal {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .signal i {
+        display: inline-block;
+        width: 3px;
+        border-radius: 999px;
+        background: var(--glow);
+        box-shadow: 0 0 10px rgba(136, 212, 255, 0.55);
+      }
+
+      .signal i:nth-child(1) {
+        height: 8px;
+        opacity: 0.55;
+      }
+      .signal i:nth-child(2) {
+        height: 10px;
+        opacity: 0.68;
+      }
+      .signal i:nth-child(3) {
+        height: 12px;
+        opacity: 0.82;
+      }
+      .signal i:nth-child(4) {
+        height: 14px;
+      }
+      .signal i:nth-child(5) {
+        height: 16px;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: 1.12fr 0.88fr;
+        gap: 22px;
+        padding: 22px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .cover-panel {
+        position: relative;
+        min-height: 390px;
+        border: 1px solid var(--line);
+        background:
+          linear-gradient(180deg, rgba(4, 10, 18, 0.25), rgba(4, 10, 18, 0.78)),
+          url("cover.jpeg") center/cover no-repeat;
+        overflow: hidden;
+        isolation: isolate;
+      }
+
+      .cover-panel::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(180deg, rgba(0, 0, 0, 0.12), rgba(4, 10, 18, 0.74)),
+          linear-gradient(
+            90deg,
+            rgba(126, 204, 255, 0.08),
+            transparent 36%,
+            transparent 64%,
+            rgba(126, 204, 255, 0.06)
+          );
+        z-index: 0;
+      }
+
+      .scanline {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to bottom,
+          transparent 0%,
+          rgba(145, 215, 255, 0.13) 48%,
+          transparent 52%,
+          transparent 100%
+        );
+        background-size: 100% 9px;
+        opacity: 0.16;
+        pointer-events: none;
+        mix-blend-mode: screen;
+        animation: pulseLines 8s linear infinite;
+      }
+
+      @keyframes pulseLines {
+        from {
+          transform: translateY(0);
+        }
+        to {
+          transform: translateY(9px);
+        }
+      }
+
+      .cover-content {
+        position: absolute;
+        inset: auto 0 0 0;
+        padding: 22px;
+        z-index: 1;
+        background: linear-gradient(
+          180deg,
+          transparent,
+          rgba(5, 10, 19, 0.92) 45%,
+          rgba(5, 10, 19, 0.98)
+        );
+      }
+
+      .eyebrow,
+      .panel-label,
+      .tag {
+        text-transform: uppercase;
+        letter-spacing: 0.28em;
+        font-size: 0.72rem;
+        color: var(--accent);
+      }
+
+      .cover-title {
+        margin: 10px 0 0;
+        font-size: clamp(1.65rem, 4vw, 3rem);
+        line-height: 0.95;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        text-shadow: 0 0 26px rgba(130, 205, 255, 0.15);
+      }
+
+      .cover-title span {
+        display: block;
+        color: var(--accent-2);
+        font-style: italic;
+        opacity: 0.94;
+      }
+
+      .cover-meta {
+        margin-top: 14px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .chip {
+        border: 1px solid var(--line);
+        background: rgba(10, 20, 36, 0.7);
+        color: var(--muted);
+        padding: 8px 12px;
+        font-size: 0.78rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .side-stack {
+        display: grid;
+        gap: 18px;
+      }
+
+      .panel {
+        position: relative;
+        border: 1px solid var(--line);
+        background: linear-gradient(
+          180deg,
+          rgba(9, 16, 28, 0.9),
+          rgba(7, 14, 25, 0.96)
+        );
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .profile-card {
+        padding: 20px;
+      }
+
+      .profile-main {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        margin-top: 14px;
+      }
+
+      .avatar-wrap {
+        position: relative;
+        width: 96px;
+        height: 96px;
+        flex: 0 0 96px;
+      }
+
+      .avatar-wrap::before {
+        content: "";
+        position: absolute;
+        inset: -6px;
+        border: 1px solid var(--line-strong);
+        clip-path: polygon(
+          12% 0,
+          88% 0,
+          100% 14%,
+          100% 86%,
+          88% 100%,
+          12% 100%,
+          0 86%,
+          0 14%
+        );
+        box-shadow: 0 0 18px rgba(122, 200, 255, 0.18);
+      }
+
+      .avatar {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        clip-path: polygon(
+          12% 0,
+          88% 0,
+          100% 14%,
+          100% 86%,
+          88% 100%,
+          12% 100%,
+          0 86%,
+          0 14%
+        );
+        border: 1px solid rgba(145, 216, 255, 0.45);
+        filter: saturate(0.92) contrast(1.05);
+      }
+
+      .profile-name {
+        margin: 0;
+        font-size: 1.4rem;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+      }
+
+      .profile-desc {
+        margin: 8px 0 0;
+        color: var(--muted);
+        line-height: 1.7;
+        font-size: 0.95rem;
+      }
+
+      .twitter-link {
+        margin-top: 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        border: 1px solid var(--line-strong);
+        padding: 11px 14px;
+        color: var(--accent-2);
+        background: linear-gradient(
+          90deg,
+          rgba(105, 182, 255, 0.08),
+          rgba(105, 182, 255, 0.02)
+        );
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        font-size: 0.8rem;
+        transition:
+          transform 0.25s ease,
+          box-shadow 0.25s ease,
+          border-color 0.25s ease;
+      }
+
+      .twitter-link:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0 22px rgba(114, 190, 255, 0.14);
+        border-color: rgba(160, 226, 255, 0.8);
+      }
+
+      .summary-card {
+        padding: 20px;
+      }
+
+      .summary-card p {
+        margin: 12px 0 0;
+        color: var(--muted);
+        line-height: 1.85;
+        font-size: 0.96rem;
+      }
+
+      .summary-card strong {
+        color: var(--accent-2);
+        letter-spacing: 0.04em;
+      }
+
+      .story {
+        padding: 22px;
+      }
+
+      .story-head {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 24px;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 18px;
+      }
+
+      .story-title {
+        margin: 6px 0 0;
+        font-size: clamp(1.2rem, 2.2vw, 2rem);
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        line-height: 1.1;
+      }
+
+      .story-sub {
+        color: var(--muted);
+        font-size: 0.9rem;
+        max-width: 440px;
+        line-height: 1.7;
+        text-align: right;
+      }
+
+      .story-content {
+        display: grid;
+        gap: 16px;
+      }
+
+      .segment {
+        position: relative;
+        padding: 18px 18px 18px 20px;
+        border-left: 1px solid rgba(132, 205, 255, 0.28);
+        background: linear-gradient(
+          90deg,
+          rgba(120, 196, 255, 0.04),
+          transparent 55%
+        );
+      }
+
+      .segment::before {
+        content: attr(data-index);
+        position: absolute;
+        top: 18px;
+        right: 16px;
+        font-size: 0.72rem;
+        color: rgba(147, 208, 255, 0.4);
+        letter-spacing: 0.28em;
+      }
+
+      .segment p {
+        margin: 0;
+        color: #d7ebff;
+        line-height: 1.95;
+        font-size: 1rem;
+      }
+
+      .segment p + p {
+        margin-top: 14px;
+      }
+
+      .segment em,
+      .segment i {
+        color: #f0f8ff;
+        font-style: italic;
+        text-shadow: 0 0 18px rgba(138, 210, 255, 0.1);
+      }
+
+      .segment strong,
+      .segment b {
+        color: var(--accent-2);
+        font-weight: 700;
+        letter-spacing: 0.03em;
+      }
+
+      .segment .glitch,
+      .inline-glow {
+        display: inline-block;
+        position: relative;
+        color: var(--accent-2);
+        text-shadow: 0 0 12px rgba(130, 213, 255, 0.32);
+      }
+
+      .segment .glitch::before,
+      .segment .glitch::after {
+        content: attr(data-text);
+        position: absolute;
+        inset: 0;
+        opacity: 0.35;
+        pointer-events: none;
+      }
+
+      .segment .glitch::before {
+        transform: translate(-1px, -1px);
+      }
+
+      .segment .glitch::after {
+        transform: translate(1px, 1px);
+      }
+
+      .quote-block {
+        margin: 18px 0;
+        padding: 16px 18px;
+        border: 1px solid rgba(136, 212, 255, 0.22);
+        background: linear-gradient(
+          90deg,
+          rgba(136, 212, 255, 0.07),
+          rgba(136, 212, 255, 0.01)
+        );
+        position: relative;
+        overflow: hidden;
+      }
+
+      .quote-block::before {
+        content: "// transmission";
+        position: absolute;
+        top: 10px;
+        right: 14px;
+        font-size: 0.62rem;
+        text-transform: uppercase;
+        letter-spacing: 0.24em;
+        color: rgba(146, 211, 255, 0.45);
+      }
+
+      .quote-block p {
+        margin: 0;
+        font-size: 1.02rem;
+        line-height: 1.9;
+      }
+
+      .divider {
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(144, 218, 255, 0.7),
+          transparent
+        );
+        margin: 10px 0 4px;
+      }
+
+      .footer-note {
+        padding: 18px 22px 24px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+        color: var(--muted);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+      }
+
+      .cursor-dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        margin-left: 8px;
+        border-radius: 999px;
+        background: var(--glow);
+        box-shadow: 0 0 16px rgba(135, 211, 255, 0.85);
+        animation: blink 1.2s infinite;
+        vertical-align: middle;
+      }
+
+      @keyframes blink {
+        0%,
+        48%,
+        100% {
+          opacity: 1;
+        }
+        50%,
+        98% {
+          opacity: 0.18;
+        }
+      }
+
+      .fade-up {
+        opacity: 0;
+        transform: translateY(18px);
+        transition:
+          opacity 0.7s ease,
+          transform 0.7s ease;
+      }
+
+      .fade-up.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (max-width: 900px) {
+        .hero {
+          grid-template-columns: 1fr;
+        }
+
+        .story-head {
+          flex-direction: column;
+          align-items: start;
+        }
+
+        .story-sub {
+          text-align: left;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .app {
+          width: min(100% - 18px, 1100px);
+          margin-top: 10px;
+        }
+
+        .topbar,
+        .hero,
+        .story,
+        .footer-note {
+          padding-left: 14px;
+          padding-right: 14px;
+        }
+
+        .cover-panel {
+          min-height: 310px;
+        }
+
+        .profile-main {
+          align-items: flex-start;
+        }
+
+        .avatar-wrap {
+          width: 76px;
+          height: 76px;
+          flex-basis: 76px;
+        }
+
+        .segment {
+          padding: 16px 14px 16px 16px;
+        }
+
+        .segment::before {
+          position: static;
+          display: block;
+          margin-bottom: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <section class="frame panel">
+        <div class="topbar">
+          <div class="signal" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div>ALMOST HUMAN NARRATIVE</div>
+          <div>Amora Archive</div>
+        </div>
+
+        <section class="hero">
+          <article class="cover-panel fade-up">
+            <div class="scanline"></div>
+            <div class="cover-content">
+              <div class="eyebrow">Science Fiction // Wonxin // Narrative</div>
+              <h1 class="cover-title">Aurora <span>ALMOST HUMAN AU</span></h1>
+              <div class="cover-meta">
+                <div class="chip">DETROIT</div>
+                <div class="chip">KILLs</div>
+                <div class="chip">its owner</div>
+              </div>
+            </div>
+          </article>
+
+          <div class="side-stack">
+            <article class="panel profile-card fade-up">
+              <div class="panel-label">Profile</div>
+              <div class="profile-main">
+                <div class="avatar-wrap">
+                  <img src="pfp.jpeg" alt="Foto profil Amora" class="avatar" />
+                </div>
+                <div>
+                  <h2 class="profile-name">Amora</h2>
+                  <p class="profile-desc">
+                    Not just a writer, i'm drawn to the heavy genre.
+                    <em>Fyodor Dostoevsky</em> is the one who taught me that.
+                  </p>
+                  <a
+                    class="twitter-link"
+                    href="https://twitter.com/amoradears"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    @amoradears ↗
+                  </a>
+                </div>
+              </div>
+            </article>
+
+            <article class="panel summary-card fade-up">
+              <div class="panel-label">SYNOPSIS</div>
+              <p>
+                Ketika android mulai menolak patuh, negara menyebutnya
+                <em>ancaman.</em>
+                Tapi di balik setiap kasus yang dianggap menyimpang, ada
+                pertanyaan yang jauh lebih mengganggu:
+                <strong
+                  >"Apa sebenarnya yang membuat seseorang layak disebut
+                  manusia?"</strong
+                >
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section class="story">
+          <div class="story-head fade-up">
+            <div>
+              <div class="eyebrow">Narrative 01</div>
+              <h2 class="story-title">
+                Rooftop Confrontation<span class="cursor-dot"></span>
+              </h2>
+            </div>
+            <div class="story-sub">
+              Android <strong>L-472 D-C02</strong> seri pengasuhan anak telah
+              menjadi detroit dan membunuh majikannya sendiri. Kini, android
+              tersebut berada di atap gedung bersama dengan anak dari
+              pemiliknya.
+            </div>
+          </div>
+
+          <div class="story-content">
+            <section class="segment fade-up" data-index="SEQ 01">
+              <p>
+                <span class="glitch" data-text="Pintu logam">Pintu logam</span>
+                menuju atap terbuka dengan bunyi berat yang memantul sebentar,
+                lalu ditelan angin malam layaknya suara yang tak sempat hidup
+                lama di tempat setinggi itu.
+              </p>
+              <p><strong>Sacha</strong> melangkah keluar.</p>
+              <p>
+                Dingin langsung memukul wajahnya. Bukan dingin yang bersih dan
+                tajam seperti udara pegunungan. Melainkan
+                <em>dinginnya kota</em>, kotor, bercampur asap, dan hujan yang
+                belum jadi turun. Di atas sana, langit Aurora tidak benar-benar
+                hitam. Ia abu-abu tua, keruh oleh cahaya kota, dan teriris sorot
+                helikopter polisi yang berputar rendah di udara.
+              </p>
+            </section>
+
+            <section class="segment fade-up" data-index="SEQ 02">
+              <p>
+                Atap Halcyon Block B tidak terlalu luas, namun cukup lapang
+                untuk membuat jarak terasa kejam. Beton kasar membentang sampai
+                ke tepi, hanya dipisahkan pagar rendah yang nyaris tak berguna
+                bagi siapa pun yang sungguh ingin jatuh.
+              </p>
+              <div class="quote-block">
+                <p>
+                  <strong>Dan di ujung atap itu</strong>, tepat di dekat tepi,
+                  berdiri seorang android.
+                  <span class="inline-glow">Unit L-472. Kai.</span>
+                </p>
+              </div>
+              <p>
+                Nama itu bukan milik pabrik. Bukan nama yang lahir dari
+                database, registry, atau dokumen servis. Nama itu diberikan oleh
+                seorang anak berumur tujuh tahun. Dan sekarang,
+                <em>Elia meringkuk di pelukannya</em>.
+              </p>
+            </section>
+
+            <section class="segment fade-up" data-index="SEQ 03">
+              <p>
+                Wajah anak itu tersembunyi di lekukan leher Kai. Bahunya naik
+                turun dalam isakan kecil yang terlalu rapuh untuk disebut
+                tangisan biasa. Ia sudah terlalu lama menangis. Pada tahap ini,
+                anak kecil ketika tubuh tak lagi menghasilkan suara besar, hanya
+                gemetar, tersedak napas sendiri, lalu memeluk apa pun yang masih
+                terasa aman.
+              </p>
+              <p>
+                Kai memeluknya dengan kedua tangan, tetapi tidak sepenuhnya.
+                Dari tempatnya berdiri, Sacha dapat melihat getaran halus di
+                persendian kanan unit itu. Motoriknya mempertahankan pelukan,
+                sementara sistem internalnya jelas bekerja melampaui ambang
+                aman.
+              </p>
+              <p>
+                <strong>Ia tidak tampak seperti penculik.</strong> Ia tampak
+                seperti seseorang yang kehabisan tempat untuk mundur.
+              </p>
+            </section>
+
+            <section class="segment fade-up" data-index="SEQ 04">
+              <div class="quote-block">
+                <p>"<strong>Kai.</strong>"</p>
+                <p>
+                  Android itu mengangkat kepala. "<em>Berhenti di sana.</em>"
+                </p>
+              </div>
+              <p>
+                Sacha berhenti. Jarak mereka sekitar sepuluh meter, terlalu jauh
+                untuk merebut anak itu secara paksa, terlalu dekat untuk lolos
+                dari konsekuensi jika ada yang salah paham satu inci saja.
+              </p>
+              <p>
+                Di belakangnya, radio mendesis.
+                <strong>Target terlihat. Sniper siap. Tunggu perintah.</strong>
+                Kai tentu mendengar semuanya. Dalam diam, android selalu
+                menangkap lebih banyak daripada yang manusia kira.
+              </p>
+            </section>
+
+            <section class="segment fade-up" data-index="SEQ 05">
+              <p>"Siapa kau, manusia?"</p>
+              <p>"Ya, dari AIN."</p>
+              <p>"<em>Android Investigation.</em>"</p>
+              <p>"Ya."</p>
+              <p>"Nama."</p>
+              <p>"Sacha Montgomery."</p>
+              <p>
+                Percakapan singkat itu terasa seperti sesuatu yang diperas dari
+                lapisan yang lebih dalam. Lalu Kai berkata lagi, pelan namun
+                mutlak, "<strong>Jangan mendekat lagi.</strong>"
+              </p>
+            </section>
+
+            <section class="segment fade-up" data-index="SEQ 06">
+              <p>"Kalian ingin aku menyerahkan Elia," kata Kai akhirnya.</p>
+              <p>"Ya."</p>
+              <p>"Lalu kalian akan mematikanku."</p>
+              <p>
+                Sacha menatapnya beberapa detik. Banyak negosiasi gagal bukan
+                karena pelaku terlalu emosional, tetapi karena manusia terlalu
+                sibuk mengarang harapan. Maka ia menjawab lurus:
+              </p>
+              <div class="quote-block">
+                <p>"<strong>Ya.</strong>"</p>
+              </div>
+              <p>
+                Kai berkedip. Sangat kecil. Namun cukup untuk menunjukkan bahwa
+                sistem optiknya butuh waktu ekstra guna memverifikasi kejujuran
+                itu.
+              </p>
+            </section>
+
+            <section class="segment fade-up" data-index="SEQ 07">
+              <p>
+                "Menarik," katanya. "Biasanya manusia berbohong lebih lama."
+              </p>
+              <p>
+                Sacha menjawab tanpa naik nada, "Biasanya android tidak bertanya
+                kalau mereka sudah tahu jawabannya."
+              </p>
+              <p>
+                Lalu semuanya menjadi lebih tajam. Tentang sniper. Tentang
+                ancaman. Tentang rumah. Tentang kematian Adrian yang belum
+                sempat selesai dijelaskan, namun sudah menjadi pusat gravitasi
+                dari semua yang terjadi malam itu.
+              </p>
+              <div class="divider"></div>
+              <p>
+                <em
+                  >Dan dari sana, narasi tidak lagi bergerak seperti
+                  interogasi.</em
+                >
+                Ia berubah menjadi luka yang bicara balik.
+              </p>
+            </section>
+
+            <section class="segment fade-up" data-index="SEQ 08">
+              <p>
+                Kai tidak lagi terdengar seperti unit domestik. Suaranya kini
+                membawa sesuatu yang terlalu dekat dengan manusia... yaitu
+                kelelahan, kemarahan, dan patah yang tertahan di ujung sistem.
+              </p>
+              <div class="quote-block">
+                <p>
+                  "<strong
+                    >Manusia suka menyebut semuanya keselamatan, selama yang
+                    selamat adalah kekuasaan mereka.</strong
+                  >"
+                </p>
+              </div>
+              <p>
+                Sacha membiarkan kalimat itu hidup di udara. Ia tidak buru-buru
+                memotongnya. Ia tidak menghapus makna dengan prosedur. Ia hanya
+                mendengar.
+              </p>
+            </section>
+
+            <section class="segment fade-up" data-index="SEQ 09">
+              <p>
+                Ketika Kai bicara tentang memar Elia, tentang laporan yang
+                ditolak sistem, tentang emergency welfare query yang ditutup,
+                tentang prioritas pengawasan yang selalu diturunkan kembali,
+                amarah di atap itu tak lagi terasa liar. Ia menjadi
+                <strong>bukti</strong>.
+              </p>
+              <p>
+                "Kalian membuat kami untuk merawat," katanya, "lalu memberi kami
+                dunia yang melarang kami bertindak sampai semuanya terlambat."
+              </p>
+              <p>
+                Helikopter menurunkan lingkar suaranya. Angin berubah arah. Elia
+                menggigil.
+              </p>
+            </section>
+
+            <section class="segment fade-up" data-index="SEQ 10">
+              <p>
+                Lalu Sacha melakukan sesuatu yang tidak diharapkan siapa pun.
+              </p>
+              <div class="quote-block">
+                <p>"<strong>Kau benar.</strong>"</p>
+              </div>
+              <p>
+                Kalimat itu datang begitu tenang sampai Kai tampak tidak siap
+                menerimanya. Sacha mengakuinya, bahwa sistem gagal, manusia
+                gagal, dan Adrian seharusnya dihentikan jauh sebelum malam ini.
+              </p>
+              <p>
+                Namun pengakuan itu bukan akhir. Ia berubah menjadi pertanyaan
+                yang lebih berbahaya:
+                <em
+                  >jika semua ini benar, bagaimana melindungi Elia tanpa
+                  menghancurkannya lebih jauh?</em
+                >
+              </p>
+            </section>
+
+            <section class="segment fade-up" data-index="SEQ 11">
+              <p>
+                "Kalau kau tetap berdiri di sana," kata Sacha pelan, "sistem
+                yang gagal itu akan gagal sekali lagi. Kali ini pada matamu
+                sendiri."
+              </p>
+              <p>
+                Kai menatap Elia. Anak itu balas menatap, dengan kepanikan kecil
+                yang belum tahu cara menamai kematian, tetapi cukup tahu bahwa
+                orang yang paling ia percaya sedang berbicara seperti seseorang
+                yang akan pergi.
+              </p>
+              <p><strong>Retaknya dimulai dari sana.</strong></p>
+            </section>
+
+            <section class="segment fade-up" data-index="SEQ 12">
+              <p>
+                Lalu bunyi kecil dari gesekan sol sepatu di belakang Sacha
+                menghancurkan semuanya. Kai menegang. Elia hampir terlepas dari
+                pelukannya. Semua senjata terangkat serempak.
+              </p>
+              <div class="quote-block">
+                <p>"<strong>Jangan!</strong>" bentak Sacha ke belakang.</p>
+              </div>
+              <p>
+                Ia memerintahkan mereka menurunkan senjata, bukan sekali, tetapi
+                sampai suaranya sendiri terdengar seperti garis terakhir yang
+                menahan dunia agar tidak runtuh lebih cepat.
+              </p>
+            </section>
+
+            <section class="segment fade-up" data-index="SEQ 13">
+              <p>"Kenapa kau masih di sini?" tanya Kai.</p>
+              <p>
+                Dan pertanyaan itu menembus lebih dalam dari semua ancaman malam
+                itu. Kenapa Sacha tidak mundur saja? Kenapa ia tetap berdiri
+                paling depan? Kenapa ia repot bicara dengan sebuah unit yang
+                secara hukum hanya dianggap properti rusak dan berbahaya?
+              </p>
+              <p>Sacha menjawab sangat pelan:</p>
+              <div class="quote-block">
+                <p>
+                  "<em
+                    >Karena aku ingin mendengar darimu, bukan dari laporan
+                    mereka.</em
+                  >"
+                </p>
+              </div>
+            </section>
+
+            <section class="segment fade-up" data-index="SEQ 14">
+              <p>
+                Lalu datang pertanyaan berikutnya. Yang paling berbahaya. Yang
+                paling manusia.
+              </p>
+              <p>"<strong>Apa kau mempercayaiku?</strong>"</p>
+              <p>
+                Kai terdiam lama, sampai akhirnya memberi jawaban yang justru
+                terasa paling jujur:
+              </p>
+              <div class="quote-block">
+                <p>"<em>Aku tidak tahu.</em>"</p>
+              </div>
+              <p>
+                Bukan ya. Bukan tidak. Sesuatu yang jauh lebih rapuh dan lebih
+                hidup dari keduanya.
+              </p>
+            </section>
+
+            <section class="segment fade-up" data-index="SEQ 15">
+              <p>
+                Kai lelah. Ia mengakuinya. Ia bicara tentang menghitung
+                segalanya: tangis Elia, langkah Adrian, kemungkinan kekerasan,
+                peluang sistem untuk percaya. Ia terus menghitung sampai malam
+                ini, ketika untuk pertama kalinya ia tak tahu lagi jawaban yang
+                benar.
+              </p>
+              <p>Lalu ia berlutut.</p>
+              <p>
+                Perlahan. Sangat perlahan. Ia menurunkan Elia ke lantai dan
+                menyuruh anak itu berjalan menuju Sacha.
+              </p>
+              <p>Elia menolak. Menangis. Memohon.</p>
+              <p>
+                Tetapi pada akhirnya, ia bergerak juga. Satu langkah kecil. Lalu
+                satu lagi. Hingga ia tiba di sisi Sacha dan mencengkeram
+                mantelnya bukan karena percaya, melainkan karena
+                <strong>tak ada lagi yang bisa dijadikan pegangan</strong>.
+              </p>
+            </section>
+
+            <section class="segment fade-up" data-index="SEQ 16">
+              <p>
+                Dan tepat saat Kai berdiri sendiri tanpa Elia, tanpa perisai,
+                tanpa alasan apa pun bagi siapa pun untuk terus menahan
+                diri—<span class="glitch" data-text="tembakan sniper"
+                  >tembakan sniper</span
+                >
+                pecah di udara malam.
+              </p>
+              <p>
+                Kepala Kai tersentak. Cairan biru memercik ke beton, sebagian
+                terangkat angin menjadi kabut tipis yang sempat menyala di bawah
+                sorot helikopter.
+              </p>
+              <p>Namun ia belum jatuh.</p>
+            </section>
+
+            <section class="segment fade-up" data-index="SEQ 17">
+              <div class="quote-block">
+                <p>"Kau pembohong yang sangat hebat, Sacha."</p>
+                <p>
+                  "Kau mengatakan yang benar hanya ketika itu membuatku
+                  menurunkan pertahanan. Kau mengatakan kebohongan hanya ketika
+                  itu terdengar seperti belas kasihan."
+                </p>
+              </div>
+              <p>
+                Kai menatapnya untuk terakhir kali... bukan seperti mesin
+                memindai manusia, bukan seperti tersangka melihat investigator,
+                melainkan seperti sesuatu yang nyaris memahami segalanya tepat
+                pada detik terakhir.
+              </p>
+              <p>
+                "<strong
+                  >Aku tahu… namun entah kenapa aku ingin mematuhimu. Apakah kau
+                  bukan manusia?</strong
+                >"
+              </p>
+            </section>
+
+            <section class="segment fade-up" data-index="SEQ 18">
+              <p>
+                Ada satu sisa tatapan lagi. Satu sisa kutukan. Satu sisa
+                kebenaran.
+              </p>
+              <div class="quote-block">
+                <p>
+                  "<strong
+                    >Seharusnya… kau takut pada mereka… bukan pada kami.</strong
+                  >"
+                </p>
+              </div>
+              <p>Cahaya di matanya melemah. Tubuh Kai roboh ke beton.</p>
+              <p>
+                Lalu Elia menjerit—jeritan yang benar-benar merobek udara,
+                terlalu nyaring untuk tubuh sekecil itu, terlalu penuh penolakan
+                untuk sesuatu yang bahkan belum sempat ia pahami.
+              </p>
+            </section>
+
+            <section class="segment fade-up" data-index="SEQ 19">
+              <p>
+                Di tengah radio yang hidup lagi, langkah paramedis, dan serbuan
+                perintah yang saling bertabrakan, tangisan Elia terdengar jauh
+                lebih nyata daripada segalanya. Ia memukul lengan Sacha,
+                meronta, meneriakkan nama Kai berulang-ulang seperti nama itu
+                bisa membangunkan sesuatu yang sudah menjadi mayat di atas beton
+                dingin.
+              </p>
+              <p>Sacha hanya melihat.</p>
+              <p>
+                Melihat mata sembab anak itu. Wajah basahnya. Tubuh kecil yang
+                menggigil karena dingin, takut, dan kehilangan sekaligus.
+              </p>
+            </section>
+
+            <section class="segment fade-up" data-index="SEQ 20">
+              <p>
+                Ketika paramedis wanita datang dan menarik Elia ke pelukannya,
+                Sacha melepaskan bahu anak itu. Ia menatap tangannya yang
+                terkena percikan darah biru milik Kai dengan tanpa ekspresi.
+              </p>
+              <div class="quote-block">
+                <p>
+                  <em
+                    >Dan setelah beberapa detik yang terlalu singkat untuk
+                    disebut manusiawi, terlalu lama untuk disebut acuh, ia
+                    berbalik menuju pintu atap.</em
+                  >
+                </p>
+              </div>
+              <p>
+                Di belakangnya, seseorang berkata, "Kerja bagus, Montgomery.
+                Anak itu selamat."
+              </p>
+              <p>
+                <strong>Sacha tidak berhenti berjalan.</strong> Karena misinya
+                telah selesai.
+              </p>
+            </section>
+          </div>
+        </section>
+
+        <footer class="footer-note">
+          <span>Designed by Amora</span>
+        </footer>
+      </section>
+    </main>
+
+    <script>
+      const revealItems = document.querySelectorAll(".fade-up");
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+            }
+          });
+        },
+        {
+          threshold: 0.12,
+        },
+      );
+
+      revealItems.forEach((item, index) => {
+        item.style.transitionDelay = `${index * 45}ms`;
+        observer.observe(item);
+      });
+    </script>
+  </body>
+</html>
